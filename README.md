@@ -1,5 +1,7 @@
 # shrink-claude-chats
 
+**One file of plain Python. No network, nothing to install. Read it before you run it: [shrink_chats.py](shrink_chats.py).**
+
 Claude Code saves every screenshot it opens inside the chat file. In my chats most were stored twice, some three times. This script takes the pictures out of old chats. Your words, the code and the order of messages stay.
 
 It frees disk space. It does not make Claude any faster.
