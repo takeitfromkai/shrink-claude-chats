@@ -1,83 +1,62 @@
-# shrink-claude-chats
+![Shrink Claude Code chats. Removing embedded images from copies of 60 chats took them from 638 MB to 290 MB.](assets/chats.png)
 
-**One file of plain Python. No network, nothing to install. Read it before you run it: [shrink_chats.py](shrink_chats.py).**
+Claude Code saved most of my screenshots twice, some three times. [This Python script](shrink_chats.py) removes embedded images from old chats and keeps the text, code and message order. It frees disk space. It won't speed up Claude.
 
-Claude Code saves every screenshot it opens inside the chat file. In my chats most were stored twice, some three times. This script takes the pictures out of old chats. Your words, the code and the order of messages stay.
+![A read-only run on five fictional chats. Four are old enough to clean. No files changed.](assets/count.gif)
 
-It frees disk space. It does not make Claude any faster.
+**Images are gone for good unless you keep a backup.** Claude can still read its descriptions, but it can't see the pictures again.
 
-**The pictures cannot be brought back.** Count first, copy your chats, then write.
+## Count first
 
-## Use it
-
-You need Python 3.9 or newer. Tested on a Mac. Windows and Linux are not tested.
+Python 3.9+ on macOS. No packages to install. The script runs offline. I haven't tested Windows or Linux.
 
 ```bash
 git clone https://github.com/takeitfromkai/shrink-claude-chats
 cd shrink-claude-chats
-```
-
-**1. Count.** This changes nothing:
-
-```bash
 python3 shrink_chats.py
 ```
 
-**2. Copy your chats**, to another drive if this one is nearly full. `-p` keeps the dates, and Claude Code uses the date to decide when to delete a chat:
+This only counts. The default skips chats changed in the last 14 days. Claude Code normally deletes chats after 30 days unless you change `cleanupPeriodDays`.
+
+**Small estimate?** Try `python3 shrink_chats.py --days 3`. On a separate count of my 21.5 GB folder, the estimate rose from 0.3 GB at 14 days to 10.1 GB at 3 days. If you choose a different cutoff, use it again with `--write`.
+
+## Back up your chats
+
+Close Claude Code first. Choose **one** new destination, preferably on another drive if space is tight. The `-p` preserves dates, which Claude Code uses for cleanup.
 
 ```bash
 cp -Rp ~/.claude/projects ~/claude-chats-backup
-# or onto another drive (put your drive's name in):
+# Or replace MyDrive with the name of your other drive:
 cp -Rp ~/.claude/projects "/Volumes/MyDrive/claude-chats-backup"
 ```
 
-**3. Remove the pictures.** Closing Claude Code first is safest:
+## Remove images
+
+Check the backup before running this. The command below uses the 14-day cutoff.
 
 ```bash
 python3 shrink_chats.py --write
 ```
 
-Open a few old chats and check they are fine. If the copy sits on the same disk, the space is only free once you delete it.
+Reopen a few old chats. A backup on the same disk still takes up space until you move or delete it.
 
-**To get one chat back,** copy its `.jsonl` file from the backup over the cleaned one. This also removes anything written in that chat after the backup.
+**Restore one chat** by copying its `.jsonl` file back to the same relative path. This overwrites any messages added since the backup.
 
-Claude Code already deletes chats after 30 days unless you changed `cleanupPeriodDays`, so check whether you have old chats to clean at all. The count tells you.
+## What changes
 
-## Not much to free?
+- Image blocks become `[picture removed]`. For image files in tool results, the script clears the embedded base64 data.
+- It skips recent chats, open sessions listed in `~/.claude/sessions` and linked files. Unreadable JSON lines pass through untouched.
+- It writes a temporary file beside the original, preserves dates and permissions, then swaps it in. If the file changes during the check or a write fails, the original stays in place and the script reports it.
 
-By default the script touches only chats that nobody has changed for 14 days. Lower it to reach newer ones:
+## What I checked
 
-```bash
-python3 shrink_chats.py --days 3
-```
+On copies of 60 chats, I compared 72,833 lines and found no changes outside the images. In a separate check on 120 copies with Claude Code 2.1.358, only images changed. I resumed one cleaned chat and got a reply.
 
-I ran the count on my own folder of 21.5 GB: 14 days would free 0.3 GB, 3 days would free 10.1 GB. Most of my pictures were in recent chats. Keep the same `--days` when you add `--write`.
-
-## What happens to a chat
-
-Each picture becomes the line `[picture removed]`. You can still resume the chat. Claude remembers what it wrote about a picture, but it cannot look at it again.
-
-## What it leaves alone
-
-- Chats changed within `--days`.
-- Chats that are open right now, going by the list Claude Code keeps in `~/.claude/sessions`.
-- Links to files.
-- Lines it cannot read as JSON. They are copied as they are.
-- A chat it cannot rewrite (full disk, no permission). That chat stays as it was and the run says so.
-
-The new file is written next to the old one and swapped in only when it is complete, with the same date and permissions.
-
-## Limits
-
-The chat format belongs to Claude Code and can change with any release. What I checked, with Claude Code 2.1.358: on copies of 120 of my chats, a line by line comparison found no change except the pictures; one cleaned chat I resumed, and it answered. If your version is much newer, try it first on a separate test copy, not on your backup:
+The format can change. With a newer version, try a separate test copy first. Keep your backup intact.
 
 ```bash
 cp -Rp ~/.claude/projects ~/claude-chats-test
 python3 shrink_chats.py --dir ~/claude-chats-test --days 3 --write
 ```
 
-Tests: `python3 -m pytest` (needs pytest).
-
-## Licence
-
-MIT
+Tests require pytest. Run `python3 -m pytest`. · [MIT](LICENSE)
