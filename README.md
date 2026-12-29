@@ -61,10 +61,11 @@ The new file is written next to the old one and swapped in only when it is compl
 
 ## Limits
 
-The chat format belongs to Claude Code and can change with any release. I checked a cleaned chat with Claude Code 2.1.358: it resumed and answered. If your version is much newer, count first and try `--write` on a copy:
+The chat format belongs to Claude Code and can change with any release. I checked a cleaned chat with Claude Code 2.1.358: it resumed and answered. If your version is much newer, try it first on a separate test copy, not on your backup:
 
 ```bash
-python3 shrink_chats.py --dir ~/claude-chats-backup --days 3 --write
+cp -Rp ~/.claude/projects ~/claude-chats-test
+python3 shrink_chats.py --dir ~/claude-chats-test --write
 ```
 
 Tests: `python3 -m pytest` (needs pytest).
